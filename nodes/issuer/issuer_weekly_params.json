@@ -1,6 +1,9 @@
 {
-  "week_dt": "2026-11-23",
-  "prev_month_week_start": "2026-10-17",
-  "input_file": "../../机构发卡侧周统计_20261116-1122.xlsx",
-  "input_year": 2026
+  "week_dt": "2026-11-30",
+  "prev_month_week_start": "2026-10-24",
+  "input_file": "../../data/机构发卡侧周统计_20261123-1129.xlsx",
+  "input_year": 2026,
+  "export_side": "issuer",
+  "export_dir": "reports",
+  "overwrite_current_week": true
 }

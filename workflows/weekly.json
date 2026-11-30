@@ -1,0 +1,58 @@
+{
+  "params_file": "../nodes/weekly_params.json",
+  "required_params": [
+    "export_side",
+    "export_dir"
+  ],
+  "nodes": [
+    {
+      "path": "../nodes/issuer/01_issuer_schema.sql",
+      "params_file": "../nodes/issuer/issuer_weekly_params.json"
+    },
+    {
+      "path": "../nodes/issuer/02_import_data.py",
+      "params_file": "../nodes/issuer/issuer_weekly_params.json"
+    },
+    {
+      "path": "../nodes/issuer/03_weekly_summary.sql",
+      "params_file": "../nodes/issuer/issuer_weekly_params.json"
+    },
+    {
+      "path": "../nodes/issuer/04_weekly_alerts.py",
+      "params_file": "../nodes/issuer/issuer_weekly_params.json"
+    },
+    {
+      "path": "../nodes/issuer/05_output.sql",
+      "params_file": "../nodes/issuer/issuer_weekly_params.json"
+    },
+    {
+      "path": "../nodes/issuer/05_market_output.sql",
+      "params_file": "../nodes/issuer/issuer_weekly_params.json"
+    },
+    {
+      "path": "../nodes/acquirer/01_acquirer_schema.sql",
+      "params_file": "../nodes/acquirer/acquirer_weekly_params.json"
+    },
+    {
+      "path": "../nodes/acquirer/02_import_data.py",
+      "params_file": "../nodes/acquirer/acquirer_weekly_params.json"
+    },
+    {
+      "path": "../nodes/acquirer/03_weekly_summary.sql",
+      "params_file": "../nodes/acquirer/acquirer_weekly_params.json"
+    },
+    {
+      "path": "../nodes/acquirer/04_weekly_alerts.py",
+      "params_file": "../nodes/acquirer/acquirer_weekly_params.json"
+    },
+    {
+      "path": "../nodes/acquirer/05_output.sql",
+      "params_file": "../nodes/acquirer/acquirer_weekly_params.json"
+    },
+    {
+      "path": "../nodes/acquirer/05_market_output.sql",
+      "params_file": "../nodes/acquirer/acquirer_weekly_params.json"
+    },
+    "../nodes/06_export_data.py"
+  ]
+}

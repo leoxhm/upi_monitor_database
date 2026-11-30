@@ -16,9 +16,9 @@
 -- ON weekly_records (business_week);
 
 -- 先删除依赖周统计表的预警表，再重建业务表。
-DROP TABLE IF EXISTS acquirer_weekly_alert_data;
-DROP TABLE IF EXISTS acquirer_weekly_monitor_data;
-DROP TABLE IF EXISTS acquirer_weekly_raw_data;
+-- DROP TABLE IF EXISTS acquirer_weekly_alert_data;
+-- DROP TABLE IF EXISTS acquirer_weekly_monitor_data;
+-- DROP TABLE IF EXISTS acquirer_weekly_raw_data;
 
 CREATE TABLE IF NOT EXISTS acquirer_weekly_raw_data (
     id INTEGER PRIMARY KEY,
@@ -28,9 +28,10 @@ CREATE TABLE IF NOT EXISTS acquirer_weekly_raw_data (
     acquirer_name TEXT,               -- 收单机构名称
     acquirer_code TEXT,               -- 收单机构代码
 
-    trans_dt TEXT NOT NULL,         -- 交易日期 YYYY-MM-DD
+    trans_dt TEXT NOT NULL,         -- 清算日期 YYYY-MM-DD
     trans_cnt INTEGER,              -- 交易笔数
-    trans_amount REAL              -- 交易金额，人民币元
+    accepted_trans_cnt INTEGER,              -- 承兑笔数
+    accepted_trans_amount REAL              -- 承兑金额，人民币元
 );
 
 
@@ -51,6 +52,7 @@ CREATE TABLE IF NOT EXISTS acquirer_weekly_monitor_data (
     prev_month_same_week_txn_count INTEGER,    -- 上月同周笔数合计
     txn_count_vs_prev_month REAL,              -- 较上月同周笔数增长率
     txn_count_wow REAL,                        -- 笔数周环比增长率
+    accepted_trans_cnt_rate REAL,              -- 笔数承兑率
 
     -- 交易金额汇总及增长率
     current_week_txn_amount REAL,              -- 当周金额合计

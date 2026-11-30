@@ -42,19 +42,33 @@ def run_pipeline(workflow_path, params=None, db_path=DB_PATH):
     if not isinstance(entries, list) or not entries:
         raise ValueError("nodes 必须是非空的节点路径列表")
 
-    nodes = [workflow_path.parent / entry for entry in entries]
-    for node in nodes:
+    nodes = []
+    node_params_cache = {}
+    for entry in entries:
+        node_params = params
+        if isinstance(entry, dict):
+            node = workflow_path.parent / entry["path"]
+            params_path = (workflow_path.parent / entry["params_file"]).resolve()
+            if params_path not in node_params_cache:
+                loaded = json.loads(params_path.read_text(encoding="utf-8"))
+                if not isinstance(loaded, dict):
+                    raise ValueError(f"节点参数必须是 JSON 对象：{params_path}")
+                node_params_cache[params_path] = loaded
+            node_params = {**params, **node_params_cache[params_path]}
+        else:
+            node = workflow_path.parent / entry
         if node.suffix not in {".sql", ".py"} or not node.is_file():
             raise ValueError(f"无效的节点文件：{node}")
+        nodes.append((node, node_params))
 
     with get_connection(db_path) as conn:
         conn.execute("BEGIN")
-        for node in nodes:
+        for node, node_params in nodes:
             try:
                 if node.suffix == ".sql":
-                    execute_sql_file(conn, node, params)
+                    execute_sql_file(conn, node, node_params)
                 else:
-                    runpy.run_path(str(node))["run"](conn, params)
+                    runpy.run_path(str(node))["run"](conn, node_params)
             except Exception as exc:
                 raise RuntimeError(f"节点 {node.name} 执行失败：{exc}") from exc
 

@@ -106,19 +106,6 @@ def run(conn, params):
         ["小笔数", "中笔数", "大笔数", "超大笔数", "异常大笔数"],
     )
 
-    print(
-        df[
-            [
-                "issuer_code",
-                "issuer_name",
-                "current_week_txn_amount",
-                "current_week_amount_status",
-                "current_week_txn_count",
-                "current_week_count_status",
-            ]
-        ]
-    )
-
     # 金额环比阈值，每组依次为（红灯、黄灯），均使用严格小于判断。
     amount_thresholds = {
         ("中国大陆", "大额"): (-0.95, -0.90),

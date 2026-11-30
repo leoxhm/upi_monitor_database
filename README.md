@@ -9,3 +9,20 @@ python executor.py --workflow workflows/issuer_weekly.json --db weekly_test.db
 ```
 
 工作流会重建业务表，请使用专门的测试数据库。
+
+```aiignore
+# 发卡侧
+python 数据库/executor.py \
+  --workflow 数据库/workflows/issuer_weekly.json \
+  --db 数据库/weekly_test.db
+
+# 收单侧
+python 数据库/executor.py \
+  --workflow 数据库/workflows/acquirer_weekly.json \
+  --db 数据库/weekly_test.db
+
+# 两个一起
+python 数据库/executor.py \
+  --workflow 数据库/workflows/weekly.json \
+  --db 数据库/weekly_test.db
+```
