@@ -26,6 +26,38 @@ sheet_tables = {
 }
 
 
+def write_market_overview(writer, sections):
+    branches = sorted({
+        branch
+        for _, df in sections
+        for branch in df.iloc[:, 0].dropna().unique()
+    })
+
+    headers = ["大区"]
+    titles = []
+    for title, df in sections:
+        titles.append((len(headers) + 1, title))
+        headers.extend(df.columns[1:])
+
+    blocks = []
+    for branch in branches:
+        parts = [
+            df.loc[df.iloc[:, 0].eq(branch)].iloc[:, 1:].reset_index(drop=True)
+            for _, df in sections
+        ]
+        block = pd.concat(parts, axis=1, ignore_index=True)
+        block.insert(0, "大区", branch)
+        blocks.append(block)
+
+    combined = pd.concat(blocks, ignore_index=True) if blocks else pd.DataFrame()
+    combined = combined.reindex(columns=["大区", *range(len(headers) - 1)])
+    combined.columns = headers
+    combined.to_excel(writer, sheet_name="监测总览", startrow=1, index=False)
+    sheet = writer.sheets["监测总览"]
+    for column, title in titles:
+        sheet.cell(row=1, column=column, value=title)
+
+
 def run(conn, params):
     side = params["export_side"]
     if side not in ("issuer", "acquirer", "all"):
@@ -51,7 +83,7 @@ def run(conn, params):
                 df = pd.read_sql_query(f'SELECT * FROM "{table_name}"', conn)
 
                 if market_report:
-                    market_parts.append(df.rename(columns={df.columns[0]: "大区"}))
+                    market_parts.append((title, df))
                     continue
 
                 if title == "每周机构交易情况":
@@ -68,11 +100,9 @@ def run(conn, params):
                 writer.sheets["监测总览"].cell(
                     row=1, column=start_col + 1, value=title
                 )
-                start_col += len(df.columns) + 1
+                start_col += len(df.columns)
 
             if market_report:
-                combined = pd.concat(market_parts, ignore_index=True)
-                combined = combined.sort_values("大区", kind="stable")
-                combined.to_excel(writer, sheet_name="监测总览", index=False)
+                write_market_overview(writer, market_parts)
 
         print(f"已导出：{output_path}")
