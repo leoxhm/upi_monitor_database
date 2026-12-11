@@ -1,7 +1,7 @@
 {
-  "week_dt": "2026-11-30",
-  "prev_month_week_start": "2026-10-24",
-  "input_file": "../../data/机构收单侧周统计_20261123-1129.xlsx",
+  "week_dt": "2026-12-07",
+  "prev_month_week_start": "2026-10-31",
+  "input_file": "../../data/机构收单侧周统计_20261130.xlsx",
   "input_year": 2026,
   "export_side": "acquirer",
   "export_dir": "reports",

@@ -141,13 +141,16 @@ def run(conn, params):
             [(day,) for day in sorted(replace_dates)],
         )
 
-    conn.execute(
-        "DELETE FROM issuer_weekly_raw_data WHERE issuer_branch = ?",
-        ("俄罗斯",),
-    )
-    rows = rows.loc[rows["issuer_branch"].ne("俄罗斯")]
     kept_dates = existing_dates - replace_dates
-    rows = rows.loc[~rows["trans_dt"].isin(kept_dates)]
+    # 补回旧版本排除的俄罗斯明细，已存在的日期分片仍跳过。
+    russian_dates = {
+        row[0] for row in conn.execute(
+            "SELECT DISTINCT trans_dt FROM issuer_weekly_raw_data WHERE issuer_branch = ?",
+            ("俄罗斯",),
+        )
+    }
+    restore_russian = rows["issuer_branch"].eq("俄罗斯") & ~rows["trans_dt"].isin(russian_dates)
+    rows = rows.loc[~rows["trans_dt"].isin(kept_dates) | restore_russian]
     if kept_dates:
         print(f"跳过 {len(kept_dates)} 个已入库日期")
 

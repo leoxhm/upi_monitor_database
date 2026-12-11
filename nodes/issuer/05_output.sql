@@ -7,7 +7,7 @@ WITH alerts AS (
             WHEN inactive_txn_alert = '正常' THEN issuer_code
         END) AS active_count,
         COUNT(DISTINCT CASE
-            WHEN inactive_txn_alert = '红灯' THEN issuer_code
+            WHEN inactive_txn_alert = '不活跃' THEN issuer_code
         END) AS inactive_count,
         COUNT(DISTINCT CASE
             WHEN overall_alert = '红灯' THEN issuer_code
@@ -32,8 +32,6 @@ SELECT '承兑笔数', ROUND(txn_count / 10000.0, 0) FROM totals
 UNION ALL
 SELECT '承兑金额', ROUND(txn_amount / 100000000.0, 0) FROM totals;
 
-
-
 --全球14日活动机构数
 drop table if exists issuer_global_active_ins_count;
 create table issuer_global_active_ins_count as
@@ -53,6 +51,7 @@ with daily_counts as (
            count(distinct case when accepted_trans_cnt IS NOT NULL AND accepted_trans_cnt > 0 then issuer_code end) as ins_count
     from issuer_weekly_raw_data
     WHERE trans_dt between date(:week_dt, '-14 days') and date(:week_dt, '-1 day')
+    AND issuer_branch IS NOT '俄罗斯'
     group by issuer_branch, trans_dt
 )
 select issuer_branch, ROUND(AVG(ins_count), 0) as ins_count
@@ -67,14 +66,14 @@ select
     count(distinct issuer_code) as ins_count
 from
 issuer_weekly_alert_data
-where inactive_txn_alert = '红灯' and week_dt = :week_dt
+where inactive_txn_alert = '不活跃' and week_dt = :week_dt
 union all
 select
     '上周' as week_type,
     count(distinct issuer_code) as ins_count
 from
 issuer_weekly_alert_data
-where inactive_txn_alert = '红灯' and week_dt = date(:week_dt, "-7 days")
+where inactive_txn_alert = '不活跃' and week_dt = date(:week_dt, "-7 days")
 ;
 
 --14日非活动机构各大区分布
@@ -84,10 +83,11 @@ WITH weekly_counts AS (
     SELECT
         issuer_branch,
         week_dt,
-        COUNT(DISTINCT CASE WHEN inactive_txn_alert = '红灯'
+        COUNT(DISTINCT CASE WHEN inactive_txn_alert = '不活跃'
                             THEN issuer_code END) AS ins_count
     FROM issuer_weekly_alert_data
     WHERE week_dt IN (:week_dt, date(:week_dt, '-7 days'))
+    AND issuer_branch IS NOT '俄罗斯'
     GROUP BY issuer_branch, week_dt
 ),
 branches AS (
@@ -135,6 +135,7 @@ COUNT(DISTINCT CASE WHEN overall_alert = '红灯' THEN issuer_code END) AS red_a
 from
 issuer_weekly_alert_data
 WHERE week_dt = :week_dt
+AND issuer_branch IS NOT '俄罗斯'
 group by issuer_branch
 HAVING yellow_alert > 0 OR red_alert > 0;
 
@@ -159,6 +160,7 @@ select
 from
 issuer_weekly_monitor_data
 WHERE week_dt = :week_dt
+AND issuer_branch IS NOT '俄罗斯'
 group by issuer_branch;
 
 --14日承兑金额动态
@@ -182,6 +184,7 @@ select
 from
 issuer_weekly_monitor_data
 WHERE week_dt=:week_dt
+AND issuer_branch IS NOT '俄罗斯'
 group by issuer_branch;
 
 --每周交易情况
@@ -216,4 +219,5 @@ ON a.week_dt = b.week_dt
    AND a.issuer_market IS b.issuer_market
    AND a.issuer_name IS b.issuer_name
    AND a.issuer_code = b.issuer_code
-WHERE a.week_dt = :week_dt;
+WHERE a.week_dt = :week_dt
+  AND a.issuer_branch IS NOT '俄罗斯';

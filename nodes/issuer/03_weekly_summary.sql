@@ -27,8 +27,7 @@ WITH period_data AS (
             THEN 'prev_month_week'
         END AS period
     FROM issuer_weekly_raw_data
-    WHERE issuer_branch IS NOT '俄罗斯'
-      AND (
+    WHERE (
           (
               trans_dt >= date(:week_dt, '-14 days')
               AND trans_dt < :week_dt
@@ -78,14 +77,10 @@ SELECT
     COALESCE(SUM(CASE WHEN period = 'prev_week' THEN accepted_trans_cnt END), 0) AS prev_week_txn_count,
     COALESCE(SUM(CASE WHEN period = 'prev_month_week' THEN accepted_trans_cnt END), 0) AS prev_month_same_week_txn_count,
 
-    -- 有交易总笔数的当周才计算承兑率，缺少分母的历史周返回 NULL。
-    CASE WHEN COUNT(CASE WHEN period = 'current_week' THEN 1 END)
-            = COUNT(CASE WHEN period = 'current_week' THEN trans_cnt END)
-          AND COUNT(CASE WHEN period = 'current_week' THEN 1 END)
-            = COUNT(CASE WHEN period = 'current_week' THEN accepted_trans_cnt END)
-         THEN 1.0 * SUM(CASE WHEN period = 'current_week' THEN accepted_trans_cnt END)
-              / NULLIF(SUM(CASE WHEN period = 'current_week' THEN trans_cnt END), 0)
-    END AS accepted_trans_cnt_rate,
+    -- 空笔数按 0 汇总，交易总笔数为 0 时承兑率返回 NULL。
+    1.0 * COALESCE(SUM(CASE WHEN period = 'current_week' THEN accepted_trans_cnt END), 0)
+        / NULLIF(COALESCE(SUM(CASE WHEN period = 'current_week' THEN trans_cnt END), 0), 0)
+        AS accepted_trans_cnt_rate,
 
     -- 当周、上周金额合计
     COALESCE(SUM(CASE WHEN period = 'current_week' THEN accepted_trans_amount END), 0) AS current_week_txn_amount,

@@ -1,0 +1,16 @@
+{
+  "params_file": "../nodes/PCT/pct_weekly_params.json",
+  "required_params": [
+    "input_file",
+    "week_dt",
+    "prev_year_week_start"
+  ],
+  "nodes": [
+    "../nodes/PCT/01_pct_schema.sql",
+    "../nodes/PCT/02_import_data.py",
+    "../nodes/PCT/03_weekly_summary.sql",
+    "../nodes/PCT/04_weekly_alerts.sql",
+    "../nodes/PCT/05_output.sql",
+    "../nodes/PCT/06_export_data.py"
+  ]
+}

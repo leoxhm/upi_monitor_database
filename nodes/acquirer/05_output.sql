@@ -7,7 +7,7 @@ WITH alerts AS (
             WHEN inactive_txn_alert = '正常' THEN acquirer_code
         END) AS active_count,
         COUNT(DISTINCT CASE
-            WHEN inactive_txn_alert = '红灯' THEN acquirer_code
+            WHEN inactive_txn_alert = '不活跃' THEN acquirer_code
         END) AS inactive_count,
         COUNT(DISTINCT CASE
             WHEN overall_alert = '红灯' THEN acquirer_code
@@ -52,6 +52,7 @@ with daily_counts as (
     from acquirer_weekly_raw_data
     WHERE trans_dt between date(:week_dt, '-14 days') and date(:week_dt, '-1 day')
     AND COALESCE(TRIM(acquirer_branch), '') <> ''
+    AND acquirer_branch IS NOT '俄罗斯'
     group by acquirer_branch, trans_dt
 )
 select acquirer_branch, ROUND(AVG(ins_count), 0) as ins_count
@@ -66,14 +67,14 @@ select
     count(distinct acquirer_code) as ins_count
 from
 acquirer_weekly_alert_data
-where inactive_txn_alert = '红灯' and week_dt = :week_dt
+where inactive_txn_alert = '不活跃' and week_dt = :week_dt
 union all
 select
     '上周' as week_type,
     count(distinct acquirer_code) as ins_count
 from
 acquirer_weekly_alert_data
-where inactive_txn_alert = '红灯' and week_dt = date(:week_dt, "-7 days")
+where inactive_txn_alert = '不活跃' and week_dt = date(:week_dt, "-7 days")
 ;
 
 --14日非活动机构各大区分布
@@ -83,11 +84,12 @@ WITH weekly_counts AS (
     SELECT
         acquirer_branch,
         week_dt,
-        COUNT(DISTINCT CASE WHEN inactive_txn_alert = '红灯'
+        COUNT(DISTINCT CASE WHEN inactive_txn_alert = '不活跃'
                             THEN acquirer_code END) AS ins_count
     FROM acquirer_weekly_alert_data
     WHERE week_dt IN (:week_dt, date(:week_dt, '-7 days'))
       AND COALESCE(TRIM(acquirer_branch), '') <> ''
+    AND acquirer_branch IS NOT '俄罗斯'
     GROUP BY acquirer_branch, week_dt
 ),
 branches AS (
@@ -136,6 +138,7 @@ from
 acquirer_weekly_alert_data
 WHERE week_dt = :week_dt
 AND COALESCE(TRIM(acquirer_branch), '') <> ''
+AND acquirer_branch IS NOT '俄罗斯'
 group by acquirer_branch
 HAVING yellow_alert > 0 OR red_alert > 0;
 
@@ -161,6 +164,7 @@ from
 acquirer_weekly_monitor_data
 WHERE week_dt = :week_dt
 AND COALESCE(TRIM(acquirer_branch), '') <> ''
+AND acquirer_branch IS NOT '俄罗斯'
 group by acquirer_branch;
 
 --14日承兑金额动态
@@ -185,6 +189,7 @@ from
 acquirer_weekly_monitor_data
 WHERE week_dt=:week_dt
 AND COALESCE(TRIM(acquirer_branch), '') <> ''
+AND acquirer_branch IS NOT '俄罗斯'
 group by acquirer_branch;
 
 --每周交易情况
@@ -219,4 +224,5 @@ ON a.week_dt = b.week_dt
    AND a.acquirer_market IS b.acquirer_market
    AND a.acquirer_name IS b.acquirer_name
    AND a.acquirer_code = b.acquirer_code
-WHERE a.week_dt = :week_dt;
+WHERE a.week_dt = :week_dt
+  AND a.acquirer_branch IS NOT '俄罗斯';

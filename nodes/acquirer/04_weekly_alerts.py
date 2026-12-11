@@ -140,7 +140,7 @@ def run(conn, params):
     # 非活跃交易：两周无交易天数合计等于 14
     df["inactive_txn_alert"] = "正常"
     inactive = (current_inactive + prev_inactive).eq(14)
-    df.loc[inactive.fillna(False), "inactive_txn_alert"] = "红灯"
+    df.loc[inactive.fillna(False), "inactive_txn_alert"] = "不活跃"
 
     # 交易突降：当周 7 天无交易，上周有交易且笔数超过 50
     df["txn_drop_alert"] = "正常"
